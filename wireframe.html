@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI News Card Platform - Wireframe</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: #f5f5f5; color: #333; padding: 20px; }
+
+  /* Intentionally rough wireframe aesthetic */
+  .page { max-width: 1200px; margin: 0 auto; }
+  .label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: #999; margin-bottom: 4px; }
+
+  /* Header */
+  .header { display: flex; justify-content: space-between; align-items: center; padding: 16px 0; border-bottom: 1px solid #ddd; margin-bottom: 24px; }
+  .logo { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; }
+  .logo span { color: #999; font-weight: 400; }
+  .header-actions { display: flex; gap: 12px; }
+  .header-actions button { padding: 8px 16px; border: 1px solid #ccc; border-radius: 4px; background: white; font-size: 13px; cursor: pointer; }
+  .header-actions button.primary { background: #333; color: white; border-color: #333; }
+
+  /* Stats bar */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+  .stat { background: white; border: 1px solid #e0e0e0; border-radius: 6px; padding: 16px; }
+  .stat-value { font-size: 28px; font-weight: 700; }
+  .stat-label { font-size: 12px; color: #888; margin-top: 4px; }
+  .stat-change { font-size: 11px; color: #6a6; margin-top: 2px; }
+
+  /* Main layout */
+  .main { display: grid; grid-template-columns: 1fr 360px; gap: 24px; }
+
+  /* Card queue */
+  .queue { background: white; border: 1px solid #e0e0e0; border-radius: 6px; padding: 20px; }
+  .queue-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .queue-title { font-size: 16px; font-weight: 600; }
+  .queue-tabs { display: flex; gap: 0; }
+  .queue-tab { padding: 6px 14px; font-size: 12px; border: 1px solid #ddd; background: white; cursor: pointer; }
+  .queue-tab:first-child { border-radius: 4px 0 0 4px; }
+  .queue-tab:last-child { border-radius: 0 4px 4px 0; }
+  .queue-tab.active { background: #333; color: white; border-color: #333; }
+
+  /* Card items in queue */
+  .card-item { display: flex; gap: 16px; padding: 14px 0; border-bottom: 1px solid #f0f0f0; }
+  .card-item:last-child { border-bottom: none; }
+  .card-thumb { width: 120px; height: 80px; background: #e8e8e8; border-radius: 4px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #aaa; border: 1px dashed #ccc; }
+  .card-info { flex: 1; }
+  .card-info h3 { font-size: 14px; font-weight: 600; margin-bottom: 4px; line-height: 1.3; }
+  .card-info p { font-size: 12px; color: #777; line-height: 1.4; }
+  .card-meta { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
+  .card-meta span { font-size: 11px; color: #999; }
+  .card-score { background: #e8f5e9; color: #2e7d32; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+  .card-actions { display: flex; gap: 6px; margin-top: 8px; }
+  .card-actions button { padding: 4px 10px; font-size: 11px; border: 1px solid #ddd; border-radius: 3px; background: white; cursor: pointer; }
+  .card-actions button.approve { border-color: #4caf50; color: #4caf50; }
+  .card-actions button.skip { border-color: #f44336; color: #f44336; }
+
+  /* Preview panel */
+  .preview { background: white; border: 1px solid #e0e0e0; border-radius: 6px; padding: 20px; }
+  .preview-title { font-size: 16px; font-weight: 600; margin-bottom: 16px; }
+
+  /* Card preview - looks like an actual social card */
+  .card-preview { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); border-radius: 12px; padding: 28px; color: white; margin-bottom: 16px; aspect-ratio: 1/1; display: flex; flex-direction: column; justify-content: space-between; }
+  .card-preview .tag { font-size: 10px; text-transform: uppercase; letter-spacing: 2px; opacity: 0.7; }
+  .card-preview h2 { font-size: 22px; font-weight: 700; line-height: 1.2; margin: 12px 0; }
+  .card-preview .summary { font-size: 13px; line-height: 1.5; opacity: 0.85; }
+  .card-preview .card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.15); }
+  .card-preview .source { font-size: 11px; opacity: 0.6; }
+  .card-preview .brand { font-size: 12px; font-weight: 600; opacity: 0.8; }
+
+  /* Preview controls */
+  .preview-controls { display: flex; gap: 8px; }
+  .preview-controls button { flex: 1; padding: 10px; font-size: 13px; border: 1px solid #ddd; border-radius: 4px; background: white; cursor: pointer; }
+  .preview-controls button.post { background: #1da1f2; color: white; border-color: #1da1f2; }
+
+  /* Agent status */
+  .agent-status { margin-top: 16px; padding: 12px; background: #f8f9fa; border-radius: 6px; border: 1px solid #e8e8e8; }
+  .agent-status .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #4caf50; margin-right: 6px; }
+  .agent-status .status-text { font-size: 12px; color: #555; }
+  .agent-log { margin-top: 8px; font-family: monospace; font-size: 11px; color: #888; line-height: 1.6; }
+
+  /* Screen label */
+  .screen-label { text-align: center; font-size: 11px; color: #bbb; margin-top: 20px; padding-top: 16px; border-top: 1px dashed #ddd; }
+</style>
+</head>
+<body>
+<div class="page">
+  <!-- Header -->
+  <div class="header">
+    <div class="logo">AI NewsCards <span>/ dashboard</span></div>
+    <div class="header-actions">
+      <button>Settings</button>
+      <button>Sources</button>
+      <button class="primary">Run Agent Now</button>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-value">147</div>
+      <div class="stat-label">Cards Posted</div>
+      <div class="stat-change">+12 this week</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value">2.3K</div>
+      <div class="stat-label">Total Impressions</div>
+      <div class="stat-change">+340 this week</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value">4.8%</div>
+      <div class="stat-label">Engagement Rate</div>
+      <div class="stat-change">+0.6% vs last week</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value">89</div>
+      <div class="stat-label">Followers Gained</div>
+      <div class="stat-change">+23 this week</div>
+    </div>
+  </div>
+
+  <!-- Main content -->
+  <div class="main">
+    <!-- Card queue -->
+    <div class="queue">
+      <div class="queue-header">
+        <div class="queue-title">Card Queue</div>
+        <div class="queue-tabs">
+          <div class="queue-tab active">Pending (5)</div>
+          <div class="queue-tab">Approved</div>
+          <div class="queue-tab">Posted</div>
+          <div class="queue-tab">Skipped</div>
+        </div>
+      </div>
+
+      <!-- Card 1 -->
+      <div class="card-item">
+        <div class="card-thumb">[card preview]</div>
+        <div class="card-info">
+          <h3>Claude 4 Launches with 1M Token Context and Native Tool Use</h3>
+          <p>Anthropic releases Claude 4 with expanded context window and built-in tool use capabilities, marking a significant leap in...</p>
+          <div class="card-meta">
+            <span class="card-score">Score: 9.2</span>
+            <span>via TechCrunch</span>
+            <span>2h ago</span>
+          </div>
+          <div class="card-actions">
+            <button class="approve">Approve & Post</button>
+            <button>Edit</button>
+            <button class="skip">Skip</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="card-item">
+        <div class="card-thumb">[card preview]</div>
+        <div class="card-info">
+          <h3>Google DeepMind's Gemini 3 Achieves New SOTA on MMLU-Pro</h3>
+          <p>DeepMind announces Gemini 3, beating previous benchmarks across reasoning, coding, and multimodal tasks with a new MoE...</p>
+          <div class="card-meta">
+            <span class="card-score">Score: 8.7</span>
+            <span>via The Verge</span>
+            <span>4h ago</span>
+          </div>
+          <div class="card-actions">
+            <button class="approve">Approve & Post</button>
+            <button>Edit</button>
+            <button class="skip">Skip</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="card-item">
+        <div class="card-thumb">[card preview]</div>
+        <div class="card-info">
+          <h3>Open Source LLM Llama 4 Released Under Apache 2.0</h3>
+          <p>Meta releases Llama 4 with full open weights and Apache 2.0 license, including a 405B parameter model that rivals...</p>
+          <div class="card-meta">
+            <span class="card-score">Score: 8.4</span>
+            <span>via Hacker News</span>
+            <span>5h ago</span>
+          </div>
+          <div class="card-actions">
+            <button class="approve">Approve & Post</button>
+            <button>Edit</button>
+            <button class="skip">Skip</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="card-item">
+        <div class="card-thumb">[card preview]</div>
+        <div class="card-info">
+          <h3>EU AI Act Enforcement Begins: First Fines Issued</h3>
+          <p>The European Union begins active enforcement of the AI Act, issuing first fines to companies deploying non-compliant...</p>
+          <div class="card-meta">
+            <span class="card-score">Score: 7.1</span>
+            <span>via Reuters</span>
+            <span>6h ago</span>
+          </div>
+          <div class="card-actions">
+            <button class="approve">Approve & Post</button>
+            <button>Edit</button>
+            <button class="skip">Skip</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Preview panel -->
+    <div class="preview">
+      <div class="preview-title">Card Preview</div>
+
+      <!-- The actual card that would be posted -->
+      <div class="card-preview">
+        <div>
+          <div class="tag">Breaking AI News</div>
+          <h2>Claude 4 Launches with 1M Token Context</h2>
+          <div class="summary">Anthropic's latest model brings a 1M token context window and native tool use, enabling complex multi-step workflows without external orchestration. Early benchmarks show 40% improvement on agentic tasks.</div>
+        </div>
+        <div class="card-footer">
+          <span class="source">Source: TechCrunch &middot; Mar 24, 2026</span>
+          <span class="brand">@ainewscards</span>
+        </div>
+      </div>
+
+      <div class="preview-controls">
+        <button>Regenerate</button>
+        <button>Edit Text</button>
+        <button class="post">Post to X</button>
+      </div>
+
+      <!-- Agent status -->
+      <div class="agent-status">
+        <span class="status-dot"></span>
+        <span class="status-text">AI Agent: Active &middot; Last run 2h ago</span>
+        <div class="agent-log">
+          > Crawled 12 sources, found 23 new articles<br>
+          > Scored & ranked: 5 selected for cards<br>
+          > Generated 5 visual cards<br>
+          > Next run: 4:00 PM KST
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen-label">WIREFRAME &mdash; AI NewsCards Dashboard (V1)</div>
+</div>
+</body>
+</html>
