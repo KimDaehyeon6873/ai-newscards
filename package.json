@@ -1,0 +1,57 @@
+{
+  "name": "ai-newscards",
+  "version": "1.0.0",
+  "description": "Autonomous AI news card platform — crawls AI news, generates beautiful visual cards, and auto-posts to social media.",
+  "main": "index.js",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "pipeline": "tsx src/pipeline/run.ts",
+    "db:push": "prisma db push",
+    "db:studio": "prisma studio",
+    "postinstall": "prisma generate"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KimDaehyeon6873/ai-newscards.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/KimDaehyeon6873/ai-newscards/issues"
+  },
+  "homepage": "https://github.com/KimDaehyeon6873/ai-newscards#readme",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.80.0",
+    "@atproto/api": "^0.19.4",
+    "@extractus/article-extractor": "^8.0.20",
+    "@prisma/client": "^7.5.0",
+    "@slack/web-api": "^7.15.0",
+    "@tailwindcss/postcss": "^4.2.2",
+    "@types/node": "^25.5.0",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "fastest-levenshtein": "^1.0.16",
+    "next": "^16.2.1",
+    "next-auth": "^4.24.13",
+    "postcss": "^8.5.8",
+    "prisma": "^7.5.0",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "resend": "^6.9.4",
+    "rss-parser": "^3.13.0",
+    "tailwindcss": "^4.2.2",
+    "typescript": "^6.0.2"
+  },
+  "devDependencies": {
+    "@vercel/og": "^0.11.1",
+    "satori": "^0.26.0",
+    "satori-html": "^0.3.2",
+    "sharp": "^0.34.5",
+    "tsx": "^4.21.0"
+  }
+}

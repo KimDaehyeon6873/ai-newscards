@@ -1,0 +1,148 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Article {
+  id          String   @id @default(cuid())
+  url         String   @unique
+  title       String
+  content     String?  // Full article text (extracted)
+  snippet     String?  // RSS excerpt
+  source      String   // e.g., "hackernews", "techcrunch"
+  sourceUrl   String?  // Original source URL
+  publishedAt DateTime?
+  crawledAt   DateTime @default(now())
+
+  // AI scoring
+  aiScore     Float?
+  aiSummary   String?
+  headline    String?
+  factCheckPassed Boolean?
+  factCheckNote   String?
+  trendingBoost   Float    @default(0)
+
+  // Editorial
+  editorialVoice String? // "professional", "casual", "spicy"
+
+  // Status: new → scored → summarized → card_generated → approved → posted → skipped
+  status      ArticleStatus @default(NEW)
+
+  cards       Card[]
+  posts       Post[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([status])
+  @@index([crawledAt])
+  @@index([aiScore])
+}
+
+enum ArticleStatus {
+  NEW
+  SCORED
+  SUMMARIZED
+  CARD_GENERATED
+  APPROVED
+  POSTED
+  SKIPPED
+  SCORING_FAILED
+  GENERATION_FAILED
+}
+
+model Card {
+  id        String   @id @default(cuid())
+  articleId String
+  article   Article  @relation(fields: [articleId], references: [id])
+
+  imageUrl  String?  // Blob storage URL
+  cardHtml  String?  // Satori JSX source
+  format    CardFormat
+  mimeType  String   @default("image/jpeg")
+  sizeBytes Int?
+
+  generatedAt DateTime @default(now())
+  approvedAt  DateTime?
+
+  posts     Post[]
+
+  @@index([articleId])
+  @@index([format])
+}
+
+enum CardFormat {
+  SQUARE      // 1080x1080 (Bluesky)
+  PORTRAIT    // 1080x1350 (Threads 4:5)
+  WIDE        // 1200x675 (X/LinkedIn future)
+  VERTICAL    // 1080x1920 (Stories future)
+}
+
+model Post {
+  id         String   @id @default(cuid())
+  cardId     String?
+  card       Card?    @relation(fields: [cardId], references: [id])
+  articleId  String
+  article    Article  @relation(fields: [articleId], references: [id])
+
+  platform   Platform
+  externalId String?  // Platform-specific post ID/URI
+  postedAt   DateTime?
+  status     PostStatus @default(PENDING)
+  error      String?
+
+  createdAt  DateTime @default(now())
+
+  @@index([platform, status])
+  @@index([articleId])
+}
+
+enum Platform {
+  BLUESKY
+  THREADS
+  SLACK
+}
+
+enum PostStatus {
+  PENDING
+  POSTED
+  FAILED
+  QUEUED_RETRY
+}
+
+model Source {
+  id            String     @id @default(cuid())
+  name          String
+  type          SourceType
+  url           String
+  enabled       Boolean    @default(true)
+  crawlInterval Int        @default(480) // minutes between crawls
+
+  lastCrawledAt DateTime?
+  lastError     String?
+
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+}
+
+enum SourceType {
+  RSS
+  API
+  SCRAPE
+}
+
+model PipelineRun {
+  id            String   @id @default(cuid())
+  startedAt     DateTime @default(now())
+  completedAt   DateTime?
+  status        String   @default("running") // running, success, partial, failed
+  articlesCrawled Int     @default(0)
+  articlesScored Int     @default(0)
+  cardsGenerated Int     @default(0)
+  postsCreated   Int     @default(0)
+  errors         String[] // Error messages
+}

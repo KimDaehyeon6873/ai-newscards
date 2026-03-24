@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+:root {
+  /* Card palette (warm editorial) */
+  --card-bg: #FDF6EC;
+  --card-text: #1A1A1A;
+  --card-muted: #8A7E6B;
+  --card-rule: #D4C5A9;
+  --card-accent: #C62828;
+
+  /* Dashboard palette (dark command center) */
+  --dash-bg: #0F1117;
+  --dash-surface: #1A1D27;
+  --dash-surface-2: #242833;
+  --dash-text: #E8E4DF;
+  --dash-muted: #8B8680;
+  --dash-border: #2A2E3A;
+
+  /* Shared */
+  --teal: #1B6B5A;
+  --teal-hover: #228B6F;
+  --red: #C62828;
+  --green: #2E7D32;
+  --yellow: #F9A825;
+}
+
+body {
+  background: var(--dash-bg);
+  color: var(--dash-text);
+  font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+}
