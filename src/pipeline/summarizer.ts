@@ -34,7 +34,7 @@ export async function summarizeArticle(
   try {
     // Step 1: Generate summary with editorial voice
     const summaryResponse = await anthropic.messages.create({
-      model: "claude-sonnet-4-20250514",
+      model: "claude-sonnet-4-6",
       max_tokens: 512,
       messages: [
         {
@@ -107,7 +107,7 @@ async function factCheckSummary(
 ): Promise<{ passed: boolean; note: string }> {
   try {
     const response = await anthropic.messages.create({
-      model: "claude-sonnet-4-20250514",
+      model: "claude-sonnet-4-6",
       max_tokens: 512,
       messages: [
         {

@@ -161,6 +161,7 @@ export async function runPipeline(): Promise<void> {
     });
 
     let cardsGenerated = 0;
+    const cardBuffers = new Map<string, Partial<Record<"SQUARE" | "PORTRAIT", Buffer>>>();
     for (const article of summarized) {
       const artData = {
         url: article.url,
@@ -177,9 +178,11 @@ export async function runPipeline(): Promise<void> {
         factCheckNote: article.factCheckNote || "",
       };
 
+      const buffersForArticle: Partial<Record<"SQUARE" | "PORTRAIT", Buffer>> = {};
       for (const format of ["SQUARE", "PORTRAIT"] as const) {
         try {
           const imageBuffer = await renderCard(artData, format);
+          buffersForArticle[format] = imageBuffer;
           await prisma.card.create({
             data: {
               articleId: article.id,
@@ -194,6 +197,7 @@ export async function runPipeline(): Promise<void> {
           errors.push(`Card gen failed for ${article.title} (${format}): ${err}`);
         }
       }
+      cardBuffers.set(article.id, buffersForArticle);
 
       await prisma.article.update({
         where: { id: article.id },
@@ -220,7 +224,14 @@ export async function runPipeline(): Promise<void> {
       adapters.push(new SlackAdapter());
     }
 
+    const toPost = await prisma.article.findMany({
+      where: { status: "CARD_GENERATED" },
+      orderBy: { aiScore: "desc" },
+      take: MAX_ARTICLES_PER_RUN,
+    });
+
     let postsCreated = 0;
+    const postedArticleIds = new Set<string>();
     for (const adapter of adapters) {
       try {
         await adapter.authenticate();
@@ -229,11 +240,14 @@ export async function runPipeline(): Promise<void> {
         continue;
       }
 
-      const toPost = await prisma.article.findMany({
-        where: { status: "CARD_GENERATED" },
-        orderBy: { aiScore: "desc" },
-        take: MAX_ARTICLES_PER_RUN,
-      });
+      // Bluesky uses SQUARE; Threads uses PORTRAIT (when a public URL is
+      // available); Slack is text-only.
+      const preferredFormat: "SQUARE" | "PORTRAIT" | null =
+        adapter.name === "bluesky"
+          ? "SQUARE"
+          : adapter.name === "threads"
+            ? "PORTRAIT"
+            : null;
 
       for (const article of toPost) {
         const artData = {
@@ -251,7 +265,11 @@ export async function runPipeline(): Promise<void> {
           factCheckNote: article.factCheckNote || "",
         };
 
-        const result = await adapter.post(artData);
+        const imageBuffer = preferredFormat
+          ? cardBuffers.get(article.id)?.[preferredFormat]
+          : undefined;
+
+        const result = await adapter.post(artData, imageBuffer);
 
         await prisma.post.create({
           data: {
@@ -264,18 +282,15 @@ export async function runPipeline(): Promise<void> {
           },
         });
 
-        if (result.success) postsCreated++;
+        if (result.success) {
+          postsCreated++;
+          postedArticleIds.add(article.id);
+        }
       }
     }
 
-    // Mark posted articles
-    const postedArticleIds = await prisma.post.findMany({
-      where: { status: "POSTED" },
-      select: { articleId: true },
-      distinct: ["articleId"],
-    });
-
-    for (const { articleId } of postedArticleIds) {
+    // Mark articles posted in this run as POSTED
+    for (const articleId of postedArticleIds) {
       await prisma.article.update({
         where: { id: articleId },
         data: { status: "POSTED" },

@@ -32,14 +32,14 @@ export function titleSimilarity(a: string, b: string): number {
 export function deduplicateArticles(
   articles: CrawledArticle[]
 ): CrawledArticle[] {
-  const seen = new Map<string, CrawledArticle>(); // normalizedUrl → article
+  const seenUrls = new Set<string>();
   const unique: CrawledArticle[] = [];
 
   for (const article of articles) {
     const normUrl = normalizeURL(article.url);
 
     // URL-level dedup
-    if (seen.has(normUrl)) continue;
+    if (seenUrls.has(normUrl)) continue;
 
     // Fuzzy title dedup against all kept articles
     let isDuplicate = false;
@@ -51,7 +51,7 @@ export function deduplicateArticles(
     }
     if (isDuplicate) continue;
 
-    seen.set(normUrl, article);
+    seenUrls.add(normUrl);
     unique.push(article);
   }
 
